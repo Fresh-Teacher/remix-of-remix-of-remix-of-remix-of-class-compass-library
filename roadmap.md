@@ -1,5 +1,12 @@
 # Restore repository app
 
+## Production AdSense coverage
+- [ ] Restore production ad loading by default, including in-app navigation and shared-script reuse
+- [ ] Add a homepage placement after the class shelves, hidden until the door opens
+- [ ] Verify ad authorization, placement safety, metadata, and static recovery safeguards
+- [ ] Publish reviewed recovery export to fresh-teacher.github.io (requires GitHub Actions access)
+- [ ] Review AdSense serving restrictions and Auto ads settings (requires publisher dashboard access)
+
 ## FreshFlix scroll loading feedback
 - [x] Use the animated FreshFlix logo while homepage shelves and category grids load
 - [x] Verify slow-loading feedback on phone and desktop and run focused regressions (20 tests passed; logo renders, ring rotates, and indicator clears after delayed requests; no browser errors)

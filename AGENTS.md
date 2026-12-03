@@ -31,6 +31,8 @@ use the editor.
 
 ## Application architecture
 
+- Share one guarded AdSense publisher script across both experiences, default-enable only on approved production hosts with an explicit false kill switch, and queue visible manual units once per element; static exports omit local environment files and navigation must not lose or duplicate ad requests.
+
 - Keep the Library floating install action in the shared root, hidden by the installation hook, and offset install surfaces by the bottom-navigation height; this avoids crowded headers and obscured prompts.
 
 - Keep Fresh Teacher's Library and FreshFlix as separate top-level experiences sharing the TanStack root; their navigation, themes, metadata, and data providers intentionally differ.

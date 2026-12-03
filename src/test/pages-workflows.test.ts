@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 // Validate executable workflow settings, not rendered UI or text snapshots.
 function workflow(name: string) {
-  return parse(readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), 'utf8'));
+  return parse(readFileSync(`.github/workflows/${name}.yml`, 'utf8'));
 }
 
 it('requires manual deployment and offers the document recovery export', () => {

@@ -32,6 +32,19 @@ To refresh the selection after updating the pinned catalog, run `bun run catalog
 
 ## Limitations and follow-up
 
+### AdSense rollout for fresh-teacher.github.io
+
+1. Sync this remix into the production repository and review/merge its pull request. The live site still serves the older document-only ad filter until that deployment happens.
+2. Review and copy `.github/workflows/deploy-pages.yml` into the production repository explicitly: its current workflow only runs `build:pages`, and app sync deliberately preserves existing workflows. Select the **recovery** export to publish the 12,000 selected document pages; the other document URLs are not claimed as recovered.
+3. Before uploading, run the ad regression tests (`bunx vitest run src/test/adsense.test.ts src/test/manual-ads.test.ts src/test/freshflix/seo-adsense.test.ts --maxWorkers=2`) alongside the export safeguards. Ads default on only for approved production hosts, with `VITE_ENABLE_ADSENSE=false` as an explicit disable switch. Preview hosts never request ads.
+4. After deployment, confirm `/ads.txt` returns HTTP 200 and the exact `google.com, pub-8782637659456848, DIRECT, f08c47fec0942fa0` line. Confirm sampled recovery document URLs return HTTP 200, their canonical tags point at the same document, and the sitemap lists emitted pages. Submit that sitemap and inspect representative URLs in Search Console.
+5. In AdSense, inspect **Sites** and **Policy center** for this specific domain, including ad-serving limits and crawler issues. Review traffic, page RPM, impression RPM, coverage and Active View for this site separately. Compare equivalent date ranges and devices before attributing the earnings decline to one cause.
+6. Review Auto ads in the publisher dashboard, including mobile anchors and vignette frequency, using an experiment rather than forcing more ads. These account settings cannot be changed by this source update. Do not click your own ads or drive incentivized clicks. FreshFlix content must have the necessary rights and meet Google Publisher Policies; this update does not establish eligibility.
+
+The homepage now places one manual catalog unit after the shelves, only after the door opens. Catalogs keep their existing one-per-eight-document spacing; document pages retain separated top/bottom units. Both experiences reuse one publisher script on client navigation, skip hidden/zero-width units, and avoid duplicate requests. A script or rejected queue can retry on a subsequent navigation/visibility event without refreshing successful ads.
+
+A missing ads.txt file on another domain does **not** establish a penalty across all sites in the account. The valid fresh-teacher.github.io seller record is unchanged. Earnings and search recovery are not guaranteed, and no live ad impressions were generated during verification.
+
 - Existing PDF files cannot be redirected by application routing on GitHub Pages. They still open/download normally. No HTML is written with a `.pdf` extension and no blanket PDF crawler block is added. Moving PDFs to a host supporting HTTP redirects or `Link: rel=canonical` headers is a separate hosting decision.
 - The exact 142 reported 404 URLs still need the Search Console CSV export; screenshots are not a complete URL inventory.
 - `ictteachersug.net/ads.txt` is on a different site and is not changed by this deployment.

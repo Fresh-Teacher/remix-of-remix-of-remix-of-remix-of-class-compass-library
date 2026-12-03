@@ -26,7 +26,9 @@ describe('Library migration recovery', () => {
     expect(libraryDocumentPaths(false)).toEqual([]);
     expect(libraryDocumentPaths(true)).toHaveLength(12000);
     expect(libraryDocumentPaths(true).length).toBeLessThanOrEqual(MAX_DOCUMENT_PAGES);
-    expect(libraryPagesPaths()).toEqual(expect.arrayContaining(libraryDocumentPaths(true)));
+    const exported = new Set(libraryPagesPaths());
+    const missing = libraryDocumentPaths(true).filter(path => !exported.has(path));
+    expect(missing).toEqual([]);
     expect(libraryPagesPaths().length).toBeLessThanOrEqual(MAX_RECOVERY_STATIC_PAGES);
   });
   it('refuses unbounded or unsafe document export paths', () => {
