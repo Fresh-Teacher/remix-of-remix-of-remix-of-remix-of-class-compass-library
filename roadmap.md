@@ -1,5 +1,9 @@
 # Restore repository app
 
+## FreshFlix scroll loading feedback
+- [x] Use the animated FreshFlix logo while homepage shelves and category grids load
+- [x] Verify slow-loading feedback on phone and desktop and run focused regressions (20 tests passed; logo renders, ring rotates, and indicator clears after delayed requests; no browser errors)
+
 ## GitHub Pages readiness
 - [ ] Add a manual Pages deployment with standard/recovery export selection and output validation
 - [ ] Replace the outdated sync source with an explicit repository setting

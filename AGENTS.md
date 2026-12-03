@@ -42,6 +42,7 @@ use the editor.
 - Expand compact TMDB image paths at the catalog presentation boundary and read local movie details without upstream metadata requests; remote discovery/trailer titles retain their existing API path.
 - Resolve baked movie artwork through the source-URL manifest and shared remote-media helper; offline baking is a publishing workflow for the external Assets repository, not app-bundled media.
 - Mount homepage shelves progressively and fetch extra shelves only at the scroll sentinel; this avoids downloading and rendering unseen catalog rows.
+- Reuse FeedLoader for scrolling shelf and grid requests, using the existing FreshFlix logo and shared animated ring; this keeps visible loading feedback consistent without changing fetching limits.
 - Share poster sizing and remote-search thresholds in a browser-safe policy module; this keeps data-saving limits consistent and testable without altering server catalogs.
 - Keep the series index grid paginated with full-catalog filtering; replacing each page bounds mounted images and hooks on low-memory phones.
 - Read homepage recommendations cache-only on movie and TV details; direct visits must not fetch homepage shelves just for recommendations.
