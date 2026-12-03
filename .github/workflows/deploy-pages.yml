@@ -1,0 +1,78 @@
+name: Deploy GitHub Pages
+
+# App sync never deploys. A reviewed export must be selected manually.
+on:
+  workflow_dispatch:
+    inputs:
+      export:
+        description: Static export to publish
+        type: choice
+        options:
+          - standard
+          - recovery
+        default: recovery
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      VITE_PUBLIC_SITE_URL: https://fresh-teacher.github.io
+      STANDALONE_ASSET_ORIGIN: ${{ vars.STANDALONE_ASSET_ORIGIN }}
+      VITE_MOVIE_DATA_ORIGIN: ${{ vars.VITE_MOVIE_DATA_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Test static hosting safeguards
+        run: |
+          python3 -m unittest discover -s src/test -p 'test_github_pages.py'
+          python3 -m unittest discover -s src/test -p 'test_library_recovery.py'
+          python3 -m unittest discover -s src/test -p 'test_lovable_sync.py'
+          bunx vitest run src/test/github-pages.test.ts src/test/library-recovery.test.ts src/test/viewer-loading.test.ts src/test/pages-workflows.test.ts --maxWorkers=2
+      - name: Build selected static export
+        env:
+          EXPORT_MODE: ${{ inputs.export }}
+        run: |
+          set -euo pipefail
+          case "$EXPORT_MODE" in
+            recovery) bun run build:pages:recovery ;;
+            standard) bun run build:pages ;;
+            *) echo 'Unknown export mode; deployment refused.'; exit 1 ;;
+          esac
+          test -s dist/client/index.html
+          test -s dist/client/404.html
+          test -s dist/client/ads.txt
+          test -s dist/client/sitemap.xml
+          test -f dist/client/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/client
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish validated static files
+        id: deployment
+        uses: actions/deploy-pages@v4
